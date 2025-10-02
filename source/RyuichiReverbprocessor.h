@@ -6,6 +6,11 @@
 
 #include "public.sdk/source/vst/vstaudioeffect.h"
 
+#include <vector>
+#include <cmath>
+#include <algorithm>
+#include <cstring>
+
 namespace damienlab {
 
 //------------------------------------------------------------------------
@@ -47,10 +52,33 @@ public:
 	/** For persistence */
 	Steinberg::tresult PLUGIN_API setState (Steinberg::IBStream* state) SMTG_OVERRIDE;
 	Steinberg::tresult PLUGIN_API getState (Steinberg::IBStream* state) SMTG_OVERRIDE;
+	Steinberg::uint32 PLUGIN_API getTailSamples() SMTG_OVERRIDE { return 0xFFFFFFFF; }
 
 //------------------------------------------------------------------------
 protected:
+	void resetDSP();
+	double sampleRate = 44100.0;
+	int    maxBlock_ = 0;
 
+	float mix_ = 0.80f;       // Ÿ‡
+	float decay_ = 0.70f;     // ÇÇµå¹é °¨¼è
+	float predelayMs_ = 10.0f;
+
+	std::vector<float> combL_[4], combR_[4];
+	std::vector<float> apL_[2], apR_[2];
+	std::vector<float> preDL_, preDR_;
+	int wCombL_[4] = { 0 }, wCombR_[4] = { 0 };
+	int wApL_[2] = { 0 }, wApR_[2] = { 0 };
+	int wPreL_ = 0, wPreR_ = 0;
+	float apG_[2] = { 0.7f, 0.7f };
+	float fbLP_zL_[4] = { 0 }, fbLP_zR_[4] = { 0 };
+	float fbLP_a_ = 0.25f;    // Åæ ¾îµÓ°Ô
+	std::vector<float> tmpL_;
+	std::vector<float> tmpR_;
+
+	void processBlockFloat(float* outL, float* outR,
+		const float* inL, const float* inR,
+		int nSamples, int inCh, int outCh);
 };
 
 //------------------------------------------------------------------------
